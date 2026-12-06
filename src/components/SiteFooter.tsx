@@ -25,6 +25,7 @@ export const SiteFooter = () => {
       <nav aria-label="Host" className="space-y-2">
         <p className="font-semibold">Për pronarët</p>
         <Link to="/become-host" className="block text-muted-foreground hover:text-foreground">Bëhu host</Link>
+        <Link to="/auth?mode=business" className="block text-muted-foreground hover:text-foreground">Hyrje për biznese</Link>
         <Link to="/host" className="block text-muted-foreground hover:text-foreground">Paneli i host-it</Link>
         <Link to="/bookings" className="block text-muted-foreground hover:text-foreground">Rezervimet e mia</Link>
       </nav>

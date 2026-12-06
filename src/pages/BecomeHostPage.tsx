@@ -2,7 +2,9 @@ import { SITE } from "@/lib/site";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Home, Building2, Castle, Tent } from "lucide-react";
 import { SEOHead, createBreadcrumbSchema } from "@/components/SEOHead";
@@ -19,6 +21,7 @@ const BecomeHostPage = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
@@ -29,18 +32,22 @@ const BecomeHostPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
-      navigate("/auth");
+      navigate("/auth?mode=business&signup=1&redirect=/become-host");
       return;
     }
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      toast({
-        title: "🎉",
-        description: "Aplikimi juaj u dërgua me sukses! Do ju kontaktojmë së shpejti.",
-      });
-      navigate("/");
-    }, 1000);
+    const { error } = await supabase.rpc("register_business", {
+      _name: name, _phone: phone || null, _city: city || null, _property_type: type || null, _description: desc || null,
+    });
+    setLoading(false);
+    if (error) {
+      toast({ title: "Nuk u regjistrua", description: error.message, variant: "destructive" });
+      return;
+    }
+    queryClient.invalidateQueries({ queryKey: ["my-roles-v2"] });
+    queryClient.invalidateQueries({ queryKey: ["my-roles"] });
+    toast({ title: "Biznesi u regjistrua", description: "Tani ke qasje te paneli i biznesit." });
+    navigate("/host");
   };
 
   const breadcrumbs = [

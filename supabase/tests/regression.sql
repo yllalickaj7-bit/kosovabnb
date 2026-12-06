@@ -143,4 +143,41 @@ BEGIN
   ASSERT public.nightly_price(_room, _d) = _p, 'T15e: çmimi i pranuar nuk zbatohet te nightly_price';
 END $$;
 
-\echo 'TESTET SQL: 15 grupe kontrollesh, të gjitha kaluan'
+-- T16: llogari biznesi dhe funksionet e adminit
+DO $$
+DECLARE _a uuid := (SELECT v::uuid FROM ctx WHERE k='a'); _adm uuid := gen_random_uuid(); _j jsonb; _n int;
+BEGIN
+  INSERT INTO auth.users (id) VALUES (_adm);
+  INSERT INTO public.user_roles (user_id, role) VALUES (_adm, 'admin') ON CONFLICT DO NOTHING;
+  -- pa kyçje nuk regjistrohet biznes
+  PERFORM set_config('app.uid', '', false);
+  BEGIN PERFORM public.register_business('Hotel Test'); ASSERT false, 'T16a: regjistrim pa kyçje';
+  EXCEPTION WHEN raise_exception THEN NULL; END;
+  -- emër shumë i shkurtër refuzohet
+  PERFORM set_config('app.uid', _a::text, false);
+  BEGIN PERFORM public.register_business('x'); ASSERT false, 'T16b: emër i shkurtër pranua';
+  EXCEPTION WHEN raise_exception THEN NULL; END;
+  -- regjistrimi jep host, kurrë admin
+  PERFORM public.register_business('Vila Test', '+38344111222', 'Prizren', 'Vila', 'përshkrim');
+  ASSERT public.has_role(_a, 'host'), 'T16c: roli host nuk u dha';
+  ASSERT NOT public.has_role(_a, 'admin'), 'T16d: biznesi mori rol admin';
+  -- jo-admini nuk i përdor funksionet e adminit
+  BEGIN PERFORM public.admin_overview(); ASSERT false, 'T16e: jo-admin lexoi statistikat';
+  EXCEPTION WHEN raise_exception THEN NULL; END;
+  BEGIN PERFORM public.admin_list_users(); ASSERT false, 'T16f: jo-admin lexoi përdoruesit';
+  EXCEPTION WHEN raise_exception THEN NULL; END;
+  BEGIN PERFORM public.admin_set_role(_a, 'admin', true); ASSERT false, 'T16g: jo-admin e bëri veten admin';
+  EXCEPTION WHEN raise_exception THEN NULL; END;
+  -- admini punon
+  PERFORM set_config('app.uid', _adm::text, false);
+  _j := public.admin_overview()::jsonb;
+  ASSERT (_j->>'listings')::int > 0 AND (_j->>'users')::int >= 2, 'T16h: statistika të pasakta';
+  SELECT count(*) INTO _n FROM public.admin_list_users();
+  ASSERT _n >= 2, 'T16i: lista e përdoruesve bosh';
+  PERFORM public.admin_set_role(_a, 'host', false);
+  ASSERT NOT public.has_role(_a, 'host'), 'T16j: roli host nuk u hoq';
+  BEGIN PERFORM public.admin_set_role(_adm, 'admin', false); ASSERT false, 'T16k: admini ia hoqi vetes rolin';
+  EXCEPTION WHEN raise_exception THEN NULL; END;
+END $$;
+
+\echo 'TESTET SQL: 16 grupe kontrollesh, të gjitha kaluan'
