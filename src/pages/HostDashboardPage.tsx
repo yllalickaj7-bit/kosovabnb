@@ -176,7 +176,7 @@ const HostDashboardPage = () => {
     onError: (e: Error) => toast({ title: "Gabim", description: e.message, variant: "destructive" }),
   });
 
-  if (!authLoading && !user) return <Navigate to={`/auth?redirect=${encodeURIComponent("/host")}`} replace />;
+  if (!authLoading && !user) return <Navigate to={`/auth?mode=business&redirect=${encodeURIComponent("/host")}`} replace />;
 
   const inputCls = "w-full border border-input rounded-xl px-3 py-2 text-sm bg-background outline-none focus:ring-2 focus:ring-primary/30";
 
@@ -191,14 +191,13 @@ const HostDashboardPage = () => {
 
         {roles.data && !isHost && (
           <div className="border border-border rounded-2xl p-6 space-y-3">
-            <p>Për të menaxhuar prona dhe çmime duhet të jeni host.</p>
-            <button
-              onClick={() => becomeHost.mutate()}
-              disabled={becomeHost.isPending}
-              className="gradient-brand text-white font-semibold px-6 py-3 rounded-xl text-sm disabled:opacity-50"
+            <p>Për të menaxhuar prona dhe çmime duhet të regjistroni biznesin tuaj.</p>
+            <a
+              href="/become-host"
+              className="inline-block gradient-brand text-white font-semibold px-6 py-3 rounded-xl text-sm"
             >
-              Bëhu host
-            </button>
+              Regjistro biznesin
+            </a>
           </div>
         )}
 
