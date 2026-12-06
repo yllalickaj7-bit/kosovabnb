@@ -614,6 +614,16 @@ export type Database = {
     }
     Functions: {
       become_host: { Args: never; Returns: undefined }
+      register_business: {
+        Args: { _name: string; _phone?: string | null; _city?: string | null; _property_type?: string | null; _description?: string | null }
+        Returns: undefined
+      }
+      admin_overview: { Args: never; Returns: Json }
+      admin_list_users: {
+        Args: never
+        Returns: { id: string; email: string; full_name: string | null; roles: string[]; business_name: string | null; created_at: string }[]
+      }
+      admin_set_role: { Args: { _user: string; _role: Database["public"]["Enums"]["app_role"]; _grant: boolean }; Returns: undefined }
       check_availability: {
         Args: {
           _check_in: string

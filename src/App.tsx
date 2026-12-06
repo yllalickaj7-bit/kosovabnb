@@ -2,6 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { RequireRole } from "@/components/RequireRole";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
@@ -36,7 +37,7 @@ const App = () => (
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/listing/:id" element={<ListingPage />} />
-                <Route path="/admin" element={<AdminPage />} />
+                <Route path="/admin" element={<RequireRole role="admin"><AdminPage /></RequireRole>} />
                 <Route path="/auth" element={<AuthPage />} />
                 <Route path="/experiences" element={<ExperiencesPage />} />
                 <Route path="/services" element={<ServicesPage />} />
@@ -44,8 +45,8 @@ const App = () => (
                 <Route path="/checkout/:id" element={<CheckoutPage />} />
                 <Route path="/bookings" element={<MyBookingsPage />} />
                 <Route path="/host" element={<HostDashboardPage />} />
-                <Route path="/host/revenue" element={<RevenueManagerPage />} />
-                <Route path="/simulator" element={<SimulatorPage />} />
+                <Route path="/host/revenue" element={<RequireRole role="host"><RevenueManagerPage /></RequireRole>} />
+                <Route path="/simulator" element={<RequireRole role="host"><SimulatorPage /></RequireRole>} />
                 <Route path="/planner" element={<PlannerPage />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />

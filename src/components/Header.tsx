@@ -5,7 +5,7 @@ import { Search, Globe, Menu, User, X, MapPin, Moon, Sun, LogOut } from "lucide-
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { useIsHost } from "@/hooks/useIsHost";
+import { useRoles } from "@/hooks/useRoles";
 
 const regions = [
   { name: "Prishtinë", emoji: "🏙️" },
@@ -35,7 +35,7 @@ export const Header = ({ onSearch }: HeaderProps) => {
   const { lang, setLang, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const { user, signOut } = useAuth();
-  const isHost = useIsHost();
+  const { isHost, isAdmin } = useRoles();
 
   const activeTab: TabType =
     location.pathname === "/experiences" ? "experiences" :
@@ -184,6 +184,14 @@ export const Header = ({ onSearch }: HeaderProps) => {
                         >
                           Paneli i host-it
                         </button>
+                        {isAdmin && (
+                          <button
+                            onClick={() => { navigate("/admin"); setMenuOpen(false); }}
+                            className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-primary hover:bg-secondary transition-colors"
+                          >
+                            Paneli i administratorit
+                          </button>
+                        )}
 {isHost && (
                         <button
                           onClick={() => { navigate("/host/revenue"); setMenuOpen(false); }}
@@ -223,10 +231,16 @@ export const Header = ({ onSearch }: HeaderProps) => {
                           {t("login")}
                         </button>
                         <button
-                          onClick={() => { navigate("/auth"); setMenuOpen(false); }}
+                          onClick={() => { navigate("/auth?signup=1"); setMenuOpen(false); }}
                           className="w-full px-4 py-3 text-sm text-foreground hover:bg-secondary transition-colors text-left"
                         >
                           {t("signup")}
+                        </button>
+                        <button
+                          onClick={() => { navigate("/auth?mode=business"); setMenuOpen(false); }}
+                          className="w-full px-4 py-3 text-sm text-foreground hover:bg-secondary transition-colors text-left"
+                        >
+                          Hyrje për biznese
                         </button>
                       </>
                     )}
