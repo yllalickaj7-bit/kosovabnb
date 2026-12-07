@@ -24,6 +24,7 @@ const RevenueManagerPage = lazy(() => import("./pages/RevenueManagerPage"));
 const PlannerPage = lazy(() => import("./pages/PlannerPage"));
 import { ChatWidget } from "@/components/ChatWidget";
 import NotFound from "./pages/NotFound";
+import LegalPage from "./pages/LegalPage";
 
 const queryClient = new QueryClient();
 
@@ -52,6 +53,9 @@ const App = () => (
                 <Route path="/host/revenue" element={<RequireRole role="host"><RevenueManagerPage /></RequireRole>} />
                 <Route path="/simulator" element={<RequireRole role="host"><SimulatorPage /></RequireRole>} />
                 <Route path="/planner" element={<PlannerPage />} />
+                <Route path="/terms" element={<LegalPage doc="terms" />} />
+                <Route path="/privacy" element={<LegalPage doc="privacy" />} />
+                <Route path="/cancellation" element={<LegalPage doc="cancellation" />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>

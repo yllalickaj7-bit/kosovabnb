@@ -30,6 +30,11 @@ export const SiteFooter = () => {
         <Link to="/bookings" className="block text-muted-foreground hover:text-foreground">Rezervimet e mia</Link>
       </nav>
     </div>
+    <p className="text-center text-xs text-muted-foreground pb-2 space-x-4">
+      <Link to="/terms" className="hover:text-foreground">Kushtet</Link>
+      <Link to="/privacy" className="hover:text-foreground">Privatësia</Link>
+      <Link to="/cancellation" className="hover:text-foreground">Anulimi</Link>
+    </p>
     <p className="text-center text-xs text-muted-foreground pb-6">© {new Date().getFullYear()} KosovaBnB · Pagesat janë simulim (mënyrë provë)</p>
   </footer>
 );
