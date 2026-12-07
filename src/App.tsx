@@ -26,7 +26,10 @@ import { ChatWidget } from "@/components/ChatWidget";
 import NotFound from "./pages/NotFound";
 import LegalPage from "./pages/LegalPage";
 
-const queryClient = new QueryClient();
+// Kursim i trafikut (egress): të dhënat mbahen 5 minuta, pa rikërkim kur kthehesh te dritarja
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 5 * 60 * 1000, gcTime: 30 * 60 * 1000, refetchOnWindowFocus: false, retry: 1 } },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
