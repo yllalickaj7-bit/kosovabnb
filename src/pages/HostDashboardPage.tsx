@@ -59,7 +59,7 @@ const HostDashboardPage = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("listings")
-        .select("id, title, location, type, price, owner_id")
+        .select("id, title, location, type, price, owner_id, status")
         .eq("owner_id", user!.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -230,7 +230,7 @@ const HostDashboardPage = () => {
                   <input className={`${inputCls} sm:col-span-2`} placeholder="URL e fotos kryesore (opsionale)" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} />
                   <textarea className={`${inputCls} sm:col-span-2`} rows={3} placeholder="Përshkrimi" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
                   <button type="submit" disabled={createListing.isPending} className="sm:col-span-2 gradient-brand text-white font-semibold py-3 rounded-xl text-sm disabled:opacity-50">
-                    Ruaj pronën
+                    Ruaj pronën (dërgohet për miratim)
                   </button>
                 </form>
               )}
@@ -247,6 +247,11 @@ const HostDashboardPage = () => {
                     className={`px-4 py-2 rounded-full text-sm border ${activeListing === l.id ? "bg-foreground text-background border-foreground" : "border-border hover:bg-secondary"}`}
                   >
                     {l.title}
+                    {(l as { status?: string }).status !== "approved" && (
+                      <span className="ml-2 text-xs rounded-full bg-amber-100 text-amber-800 px-2 py-0.5">
+                        {(l as { status?: string }).status === "rejected" ? "Refuzuar" : "Në pritje të miratimit"}
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>

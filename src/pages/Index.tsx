@@ -12,6 +12,20 @@ import { SEOHead, createOrganizationSchema, createWebSiteSchema, createLocalBusi
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useIsHost } from "@/hooks/useIsHost";
+import { motion } from "framer-motion";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { CITIES } from "@/lib/cities";
+
+const reveal = { initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.5 } } as const;
+const cityIndex = (name: string) => CITIES.find((c) => c.name === name);
+
+const FAQ: [string, string][] = [
+  ["Si rezervoj?", "Zgjidh pronën, datat dhe numrin e mysafirëve, pastaj konfirmo rezervimin. Totali llogaritet nga sistemi dhe shfaqet para konfirmimit."],
+  ["Kur paguaj?", "Pagesa bëhet në mbërritje, drejtpërdrejt te pronari. Nuk paguan asgjë online gjatë rezervimit."],
+  ["Çfarë janë listimet me shenjën Demo?", "Janë shembuj që tregojnë si duket platforma. Nuk pranojnë rezervime. Rezervimet hapen për biznese të verifikuara."],
+  ["Si bëhem pronar?", "Regjistrohu si biznes, shto pronën dhe prit miratimin nga ekipi ynë. Pas miratimit, prona shfaqet publikisht."],
+  ["A mund ta anuloj rezervimin?", "Po, nga faqja Rezervimet e mia. Shih politikën e anulimit për detaje."],
+];
 
 const Index = () => {
   const [activeCategory, setActiveCategory] = useState<CategoryType>("Të gjitha");
@@ -65,10 +79,11 @@ const Index = () => {
         canonical={`${SITE}/${searchQuery ? `?search=${encodeURIComponent(searchQuery)}` : ""}`}
         jsonLd={[createOrganizationSchema(), createWebSiteSchema(), createLocalBusinessSchema()]}
       />
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-background focus:px-4 focus:py-2 focus:shadow-lg">Kalo te përmbajtja</a>
       <Header onSearch={setSearchQuery} />
       <CategoryFilter activeCategory={activeCategory} onCategoryChange={setActiveCategory} />
 
-      <main className="max-w-[1760px] mx-auto px-4 sm:px-6 pt-[200px] sm:pt-[144px] pb-24 md:pb-8">
+      <main id="main" className="max-w-[1760px] mx-auto px-4 sm:px-6 pt-[200px] sm:pt-[144px] pb-24 md:pb-8">
         {/* Hero */}
         <section className="relative overflow-hidden rounded-[2rem] mb-8 text-white shadow-2xl" aria-label="Asistenti AI"
           style={{ background: "radial-gradient(1200px 500px at 85% -10%, rgba(232,167,0,.35), transparent 60%), radial-gradient(900px 500px at 0% 110%, rgba(45,91,227,.55), transparent 60%), linear-gradient(135deg,#0F1F5C 0%,#12297A 55%,#1B3FB5 100%)" }}>
@@ -89,6 +104,11 @@ const Index = () => {
                 <input name="q" maxLength={200} aria-label="Pyet asistentin" placeholder="vilë për 6 vetë në Prizren nën 150€" className="flex-1 min-w-0 rounded-full px-5 py-3 text-foreground bg-transparent outline-none placeholder:text-muted-foreground/70" />
                 <button className="rounded-full px-6 py-3 font-bold bg-accent text-accent-foreground hover:brightness-95 transition">Pyet AI</button>
               </form>
+              <ul className="flex flex-wrap gap-x-5 gap-y-1 mt-4 text-sm text-white/80" aria-label="Avantazhet">
+                <li>✓ Çmim total i qartë</li>
+                <li>✓ Paguaj në mbërritje</li>
+                <li>✓ Pronarë të verifikuar</li>
+              </ul>
               <div className="flex flex-wrap gap-2 mt-5 text-sm">
                 <Link to="/planner" className="rounded-full bg-white/15 hover:bg-white/25 backdrop-blur px-4 py-2 transition">✨ Planifiko udhëtimin</Link>
                 {isHost && <Link to="/simulator" className="rounded-full bg-white/15 hover:bg-white/25 backdrop-blur px-4 py-2 transition">📈 Simulatori</Link>}
@@ -112,16 +132,37 @@ const Index = () => {
 
         {/* Qytetet */}
         {grouped.length > 1 && !searchQuery && activeCategory === "Të gjitha" && (
-          <section className="mb-10" aria-label="Qytetet">
-            <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 snap-x">
-              {grouped.slice(0, 8).map(([city, ls]) => (
-                <button key={city} onClick={() => setSearchQuery(city)} className="snap-start shrink-0 text-left rounded-2xl border border-border bg-card hover:border-primary/40 hover:shadow-lg transition px-5 py-4 min-w-[150px]">
-                  <span className="block font-bold">{city}</span>
-                  <span className="text-xs text-muted-foreground">{ls.length} vendbanime</span>
-                </button>
-              ))}
+          <motion.section {...reveal} className="mb-10" aria-label="Qytetet">
+            <h2 className="text-xl font-bold mb-3">Zgjidh destinacionin</h2>
+            <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 snap-x hide-scrollbar">
+              {grouped.slice(0, 10).map(([city, ls]) => {
+                const known = cityIndex(city);
+                const tile = (
+                  <>
+                    <img src={ls[0]?.images_url?.[0]} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" aria-hidden="true" />
+                    <span className="absolute bottom-3 left-3 right-3 text-white">
+                      <span className="block font-bold text-lg leading-tight">{city}</span>
+                      <span className="text-xs text-white/80">{ls.length} vendbanime</span>
+                    </span>
+                  </>
+                );
+                const cls = "group relative snap-start shrink-0 w-[150px] sm:w-[180px] aspect-[4/5] overflow-hidden rounded-2xl bg-secondary shadow-sm hover:shadow-xl focus-visible:ring-2 focus-visible:ring-primary transition";
+                return known ? (
+                  <Link key={city} to={`/qyteti/${known.slug}`} className={cls}>{tile}</Link>
+                ) : (
+                  <button key={city} onClick={() => setSearchQuery(city)} className={cls}>{tile}</button>
+                );
+              })}
             </div>
-          </section>
+          </motion.section>
+        )}
+
+        {/* Njoftim për listimet demo */}
+        {!isLoading && listings?.some((l) => (l as { is_demo?: boolean }).is_demo) && (
+          <p className="mb-4 rounded-xl border border-border bg-secondary/60 px-4 py-3 text-sm text-muted-foreground">
+            Listimet me shenjën <strong className="text-foreground">Demo</strong> janë shembuj dhe nuk pranojnë rezervime. Biznesat e verifikuar shfaqen pa këtë shenjë.
+          </p>
         )}
 
         {/* Results count */}
@@ -183,13 +224,13 @@ const Index = () => {
         {/* Si funksionon + pse ne */}
         {!searchQuery && activeCategory === "Të gjitha" && (
           <>
-            <section className="mt-14" aria-label="Si funksionon">
+            <motion.section {...reveal} className="mt-14" aria-label="Si funksionon">
               <h2 className="text-2xl sm:text-3xl font-extrabold mb-6">Si funksionon</h2>
               <div className="grid gap-4 md:grid-cols-3">
                 {[
                   ["1", "Përshkruaj ose kërko", "Shkruaj te asistenti ose përdor filtrat: qytet, lloj, çmim, mysafirë."],
                   ["2", "Shiko çmimin real", "Disponueshmëria dhe totali llogariten nga sistemi, jo nga hamendja."],
-                  ["3", "Rezervo dhe paguaj", "Konfirmim brenda disa klikimeve; pagesa është provë, pa rrezik."],
+                  ["3", "Rezervo, paguaj në mbërritje", "Konfirmim brenda disa klikimeve. Nuk paguan asgjë online; pagesa bëhet te pronari."],
                 ].map(([n, t, d]) => (
                   <div key={n} className="rounded-3xl border border-border bg-card p-6 hover:shadow-lg transition">
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-full gradient-brand text-white font-bold mb-4">{n}</span>
@@ -198,8 +239,8 @@ const Index = () => {
                   </div>
                 ))}
               </div>
-            </section>
-            <section className="mt-12 rounded-3xl bg-secondary/70 p-6 sm:p-10 grid gap-6 md:grid-cols-3" aria-label="Pse KosovaBnB">
+            </motion.section>
+            <motion.section {...reveal} className="mt-12 rounded-3xl bg-secondary/70 p-6 sm:p-10 grid gap-6 md:grid-cols-3" aria-label="Pse KosovaBnB">
               {[
                 ["🤖", "Asistent që punon", "Kërkon pronat e lira dhe jep lidhje direkte; nuk shpik çmime."],
                 ["🔒", "Rezervim pa dyfishim", "Baza e të dhënave nuk lejon dy rezervime në të njëjtat data."],
@@ -211,7 +252,29 @@ const Index = () => {
                   <p className="text-sm text-muted-foreground">{d}</p>
                 </div>
               ))}
-            </section>
+            </motion.section>
+
+            <motion.section {...reveal} className="mt-12 rounded-3xl overflow-hidden text-white p-8 sm:p-12 grid gap-6 md:grid-cols-[1.4fr_1fr] items-center" style={{ background: "linear-gradient(135deg,#0F1F5C 0%,#1B3FB5 100%)" }} aria-label="Për pronarët">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold mb-2">Ke një pronë? Fillo të pranosh mysafirë</h2>
+                <p className="text-white/85 max-w-xl">Regjistrohu falas, shto pronën dhe menaxho rezervimet nga një panel i vetëm. Çmimet dinamike të ndihmojnë të fitosh më shumë në sezon.</p>
+              </div>
+              <div className="flex md:justify-end">
+                <Link to="/auth?mode=business&signup=1" className="inline-flex items-center rounded-full bg-accent text-accent-foreground font-bold px-7 py-3.5 hover:brightness-95 transition">Regjistro biznesin</Link>
+              </div>
+            </motion.section>
+
+            <motion.section {...reveal} className="mt-12 max-w-3xl" aria-label="Pyetje të shpeshta">
+              <h2 className="text-2xl sm:text-3xl font-extrabold mb-4">Pyetje të shpeshta</h2>
+              <Accordion type="single" collapsible className="w-full">
+                {FAQ.map(([q, a], i) => (
+                  <AccordionItem key={i} value={`f${i}`}>
+                    <AccordionTrigger className="text-left font-semibold">{q}</AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground">{a}</AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </motion.section>
           </>
         )}
       </main>
