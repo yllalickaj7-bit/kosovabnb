@@ -15,7 +15,8 @@ export default {
     }
     try {
       const res = await fetch(`${url}/rest/v1/listings?select=id&limit=1`, {
-        headers: { apikey: key, Authorization: `Bearer ${key}` },
+        // Çelësat e rinj sb_publishable_* dërgohen vetëm te apikey (nuk janë JWT, pra jo si Bearer)
+        headers: { apikey: key },
       });
       const ok = res.ok;
       return new Response(JSON.stringify({ ok, status: res.status, at: new Date().toISOString() }), { status: ok ? 200 : 502, headers });
