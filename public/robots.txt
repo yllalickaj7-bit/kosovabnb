@@ -2,17 +2,9 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /auth
+Disallow: /checkout/
+Disallow: /bookings
+Disallow: /host
+Disallow: /simulator
 
 Sitemap: https://kosovabnb.vercel.app/sitemap.xml
-
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /

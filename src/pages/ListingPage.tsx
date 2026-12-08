@@ -78,6 +78,7 @@ const ListingPage = () => {
         canonical={`${SITE}/listing/${listing.id}`}
         ogImage={images[0]}
         ogType="product"
+        noindex={!!(listing as { is_demo?: boolean }).is_demo}
         jsonLd={[createProductSchema(listing), createBreadcrumbSchema(breadcrumbs)]}
       />
       <Header />
