@@ -72,17 +72,8 @@ export const Header = ({ onSearch }: HeaderProps) => {
         <div className="max-w-[1760px] mx-auto px-6 h-full flex items-center justify-between gap-4">
           {/* Logo */}
           <div className="flex-shrink-0">
-            <a href="/" className="flex items-center gap-1">
-              <svg viewBox="0 0 32 32" className="h-8 w-8" fill="none">
-                <path d="M16 1C8.82 1 3 6.82 3 14c0 3.5 1.35 6.68 3.56 9.06L16 31l9.44-7.94C27.65 20.68 29 17.5 29 14c0-7.18-5.82-13-13-13z" fill="url(#brandGrad)" />
-                <defs>
-                  <linearGradient id="brandGrad" x1="3" y1="1" x2="29" y2="31">
-                    <stop stopColor="#2D5BE3" />
-                    <stop offset="0.5" stopColor="#1B3FB5" />
-                    <stop offset="1" stopColor="#12297A" />
-                  </linearGradient>
-                </defs>
-              </svg>
+            <a href="/" aria-label="KosovaBnB – Ballina" className="flex items-center gap-2">
+              <img src="/favicon.svg" alt="" aria-hidden="true" width={32} height={32} className="h-8 w-8 rounded-lg" />
               <span className="hidden md:block font-bold text-xl" style={{ background: "var(--gradient-brand)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
                 KosovaBnB
               </span>
