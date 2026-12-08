@@ -1,5 +1,6 @@
 import { useIsHost } from "@/hooks/useIsHost";
 import { Link } from "react-router-dom";
+import { CITIES } from "@/lib/cities";
 
 export const SiteFooter = () => {
   const isHost = useIsHost();
@@ -15,6 +16,9 @@ export const SiteFooter = () => {
         <Link to="/" className="block text-muted-foreground hover:text-foreground">Vendbanime</Link>
         <Link to="/experiences" className="block text-muted-foreground hover:text-foreground">Eksperienca</Link>
         <Link to="/services" className="block text-muted-foreground hover:text-foreground">Shërbime</Link>
+        {CITIES.slice(0, 6).map((c) => (
+          <Link key={c.slug} to={`/qyteti/${c.slug}`} className="block text-muted-foreground hover:text-foreground">Akomodim në {c.name}</Link>
+        ))}
       </nav>
       <nav aria-label="Mjete AI" className="space-y-2">
         <p className="font-semibold">Mjete me AI</p>

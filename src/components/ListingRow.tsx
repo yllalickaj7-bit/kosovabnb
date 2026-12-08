@@ -83,6 +83,7 @@ export const ListingRow = ({ title, listings }: ListingRowProps) => {
                 price={listing.price}
                 rating={Number(listing.rating)}
                 images={listing.images_url || []}
+                isDemo={(listing as { is_demo?: boolean }).is_demo}
               />
             </div>
           ))}

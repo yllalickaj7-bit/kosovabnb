@@ -205,6 +205,8 @@ export type Database = {
           lng: number | null
           location: string
           owner_id: string | null
+          is_demo: boolean
+          status: string
           price: number
           rating: number
           title: string
@@ -229,6 +231,8 @@ export type Database = {
           lng?: number | null
           location: string
           owner_id?: string | null
+          is_demo?: boolean
+          status?: string
           price: number
           rating?: number
           title: string
@@ -253,6 +257,8 @@ export type Database = {
           lng?: number | null
           location?: string
           owner_id?: string | null
+          is_demo?: boolean
+          status?: string
           price?: number
           rating?: number
           title?: string
@@ -623,6 +629,9 @@ export type Database = {
         Args: never
         Returns: { id: string; email: string; full_name: string | null; roles: string[]; business_name: string | null; created_at: string }[]
       }
+      confirm_pay_on_arrival: { Args: { _booking_id: string }; Returns: undefined }
+      claim_booking_notice: { Args: { _booking_id: string }; Returns: Json | null }
+      release_booking_notice: { Args: { _booking_id: string }; Returns: undefined }
       admin_set_role: { Args: { _user: string; _role: Database["public"]["Enums"]["app_role"]; _grant: boolean }; Returns: undefined }
       check_availability: {
         Args: {

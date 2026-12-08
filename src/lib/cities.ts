@@ -1,0 +1,21 @@
+// Qytetet për faqet e destinacionit (SEO): slug → emri që përputhet me fushën location të listimeve
+export const CITIES: { slug: string; name: string; blurb: string }[] = [
+  { slug: "prishtine", name: "Prishtinë", blurb: "Kryeqyteti i Kosovës: kafene, muze, jetë nate dhe akses i shpejtë te aeroporti." },
+  { slug: "prizren", name: "Prizren", blurb: "Qyteti historik me Kalanë, Urën e Gurit dhe festivalin DokuFest." },
+  { slug: "peje", name: "Pejë", blurb: "Porta e Bjeshkëve të Nemuna, me Rugovën dhe Patriarkanën e Pejës afër." },
+  { slug: "gjakove", name: "Gjakovë", blurb: "Çarshia e vjetër, Ura e Terzive dhe mikpritja e njohur gjakovare." },
+  { slug: "mitrovice", name: "Mitrovicë", blurb: "Qytet me karakter, afër Zveçanit dhe liqenit të Gazivodës." },
+  { slug: "ferizaj", name: "Ferizaj", blurb: "Qendër e jugut, afër Kaçanikut dhe maleve të Sharrit." },
+  { slug: "gjilan", name: "Gjilan", blurb: "Qyteti i Kosovës lindore me parqe dhe gastronomi lokale." },
+  { slug: "vushtrri", name: "Vushtrri", blurb: "Qytet me histori të pasur, afër Prishtinës dhe Mitrovicës." },
+  { slug: "rugove", name: "Rugovë", blurb: "Gryka e Rugovës: natyrë alpine, ecje, ski dhe ajër i pastër." },
+  { slug: "brezovice", name: "Brezovicë", blurb: "Qendra e skive në malet e Sharrit, e hapur edhe verës për ecje." },
+  { slug: "shterpce", name: "Shtërpcë", blurb: "Në këmbët e Sharrit, pranë pistave të skive të Brezovicës." },
+  { slug: "podujeve", name: "Podujevë", blurb: "Qytet i qetë në veri të Prishtinës, ideal për qëndrime të shkurtra." },
+  { slug: "malisheve", name: "Malishevë", blurb: "Qendër e Rrafshit të Dukagjinit me qëndrime të qeta." },
+  { slug: "lipjan", name: "Lipjan", blurb: "Afër Prishtinës dhe aeroportit, me monumente të lashta." },
+  { slug: "kacanik", name: "Kaçanik", blurb: "Gryka e Kaçanikut dhe kalaja e saj, porta jugore e Kosovës." },
+  { slug: "istog", name: "Istog", blurb: "Burimet e Istogut dhe ujëvarat, perfekte për pushim në natyrë." },
+  { slug: "drenas", name: "Drenas", blurb: "Qytet i Drenicës, i përshtatshëm për udhëtime biznesi dhe familjare." },
+  { slug: "decan", name: "Deçan", blurb: "Manastiri i Deçanit (UNESCO) dhe Parku Kombëtar i Bjeshkëve të Nemuna." },
+];
