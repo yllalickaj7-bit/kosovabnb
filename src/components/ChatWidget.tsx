@@ -64,7 +64,7 @@ const Linkified = ({ text }: { text: string }) => (
 export const ChatWidget = () => {
   const { lang } = useLanguage();
   const location = useLocation();
-  const c = copy[lang === "en" ? "en" : "sq"];
+  const c = copy[lang === "sq" ? "sq" : "en"];
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -103,7 +103,7 @@ export const ChatWidget = () => {
         body: {
           messages: next.slice(-20),
           listing_id: listingId,
-          language: lang === "en" ? "en" : "sq",
+          language: lang === "sq" ? "sq" : "en",
           conversation_id: conversationId,
           session_id: sessionId,
         },
@@ -128,8 +128,8 @@ export const ChatWidget = () => {
         const cities = Array.from(new Set(all.map((l) => l.location.split(",")[0].trim())));
         const q = parseQuery(text, cities);
         const found = localSearch(all, q);
-        const note = lang === "en" ? `\n\n(Basic mode: full AI is not enabled yet. Technical reason: ${reason})` : `\n\n(Mënyra bazë: AI i plotë ende nuk është aktiv. Arsyeja teknike: ${reason})`;
-        setMessages([...next, { role: "assistant", content: localReply(found, q, lang === "en" ? "en" : "sq") + note }]);
+        const note = lang !== "sq" ? `\n\n(Basic mode: full AI is not enabled yet. Technical reason: ${reason})` : `\n\n(Mënyra bazë: AI i plotë ende nuk është aktiv. Arsyeja teknike: ${reason})`;
+        setMessages([...next, { role: "assistant", content: localReply(found, q, lang === "sq" ? "sq" : "en") + note }]);
       } catch {
         setMessages([...next, { role: "assistant", content: c.error }]);
       }
@@ -165,7 +165,7 @@ export const ChatWidget = () => {
             <div className="bg-secondary rounded-2xl rounded-tl-sm px-3 py-2 max-w-[85%]">{c.welcome}</div>
             {messages.length === 0 && (
               <div className="flex flex-wrap gap-2">
-                {(lang === "en"
+                {(lang !== "sq"
                   ? ["Villa for 6 in Prizren", "Apartment under €60", "Hotel in Pristina"]
                   : ["Vilë për 6 vetë në Prizren", "Apartament nën 60€", "Hotel në Prishtinë"]
                 ).map((q) => (

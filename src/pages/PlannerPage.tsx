@@ -79,7 +79,7 @@ const PlannerPage = () => {
     e.preventDefault();
     setLoading(true); setError(null); setPlan(null);
     const { data, error: err } = await callFn("trip-planner", {
-      body: { prompt, guests, nights, start_date: start || undefined, language: lang === "en" ? "en" : "sq" },
+      body: { prompt, guests, nights, start_date: start || undefined, language: lang === "sq" ? "sq" : "en" },
     });
     setLoading(false);
     if (err || !data?.stays) {

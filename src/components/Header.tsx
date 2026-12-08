@@ -128,11 +128,11 @@ export const Header = ({ onSearch }: HeaderProps) => {
 
             {/* Language Toggle */}
             <button
-              onClick={() => setLang(lang === "sq" ? "en" : "sq")}
+              onClick={() => setLang(lang === "sq" ? "en" : lang === "en" ? "de" : "sq")}
               className="h-10 w-10 flex items-center justify-center rounded-full text-foreground hover:bg-secondary transition-colors text-xs font-bold"
               title={t("language")}
             >
-              {lang === "sq" ? "EN" : "SQ"}
+              {lang === "sq" ? "EN" : lang === "en" ? "DE" : "SQ"}
             </button>
 
             {/* Theme Toggle */}

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
-import { Trash2, Plus, Pencil, X, Save } from "lucide-react";
+import { Trash2, Plus, Pencil, X, Save, Check, Ban } from "lucide-react";
 
 interface Listing {
   id: string;
@@ -24,6 +24,8 @@ interface Listing {
   amenities: string[] | null;
   lat: number | null;
   lng: number | null;
+  status: "pending" | "approved" | "rejected";
+  is_demo: boolean;
 }
 
 const emptyListing = {
@@ -56,17 +58,7 @@ export const ListingsManager = () => {
   const [showForm, setShowForm] = useState(false);
   const [imagesInput, setImagesInput] = useState("");
   const [amenitiesInput, setAmenitiesInput] = useState("");
-
-  // Roli "admin" verifikohet në bazë (tabela user_roles); të dhënat mbrohen nga RLS, jo nga fjalëkalimi në klient
-  useEffect(() => {
-    if (!user) { setIsAdmin(null); return; }
-    supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id)
-      .eq("role", "admin")
-      .then(({ data }) => setIsAdmin((data ?? []).length > 0));
-  }, [user]);
+  const [filter, setFilter] = useState<"all" | "pending" | "demo">("all");
 
   const fetchListings = useCallback(async () => {
     setLoading(true);
@@ -133,7 +125,7 @@ export const ListingsManager = () => {
     setLoading(true);
     const { error } = editingId
       ? await supabase.from("listings").update(saveData).eq("id", editingId)
-      : await supabase.from("listings").insert(saveData);
+      : await supabase.from("listings").insert({ ...saveData, status: "approved" });
     if (error) {
       toast({ title: "Gabim", description: error.message, variant: "destructive" });
     } else {
@@ -143,6 +135,19 @@ export const ListingsManager = () => {
     }
     setLoading(false);
   };
+
+  const setStatus = async (id: string, status: "approved" | "rejected") => {
+    const { error } = await supabase.from("listings").update({ status }).eq("id", id);
+    if (error) {
+      toast({ title: "Gabim", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: status === "approved" ? "Listimi u miratua" : "Listimi u refuzua" });
+      fetchListings();
+    }
+  };
+
+  const pendingCount = listings.filter(l => l.status === "pending").length;
+  const visible = listings.filter(l => filter === "all" ? true : filter === "pending" ? l.status === "pending" : l.is_demo);
 
   const handleDelete = async (id: string) => {
     if (!confirm("A jeni i sigurt që doni ta fshini këtë listim?")) return;
@@ -173,6 +178,11 @@ export const ListingsManager = () => {
         </div>
 
         {/* Listings Table */}
+        <div className="flex gap-2 mb-3 text-sm">
+          {([["all", "Të gjitha"], ["pending", `Në pritje (${pendingCount})`], ["demo", "Demo"]] as const).map(([k, label]) => (
+            <button key={k} onClick={() => setFilter(k)} className={`px-3 py-1.5 rounded-full border ${filter === k ? "bg-foreground text-background border-foreground" : "border-border text-muted-foreground"}`}>{label}</button>
+          ))}
+        </div>
         <div className="bg-white border border-border rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -184,11 +194,12 @@ export const ListingsManager = () => {
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Lokacioni</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Çmimi</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">Vlerësimi</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">Statusi</th>
                   <th className="text-right px-4 py-3 font-medium text-muted-foreground">Veprimet</th>
                 </tr>
               </thead>
               <tbody>
-                {listings.map(listing => (
+                {visible.map(listing => (
                   <tr key={listing.id} className="border-b border-border last:border-0 hover:bg-secondary/30 transition-colors">
                     <td className="px-4 py-3">
                       <div className="h-12 w-12 rounded-lg overflow-hidden bg-secondary">
@@ -203,7 +214,28 @@ export const ListingsManager = () => {
                     <td className="px-4 py-3 font-semibold text-foreground">€{listing.price}</td>
                     <td className="px-4 py-3 text-muted-foreground">⭐ {Number(listing.rating).toFixed(1)}</td>
                     <td className="px-4 py-3">
+                      {listing.is_demo ? (
+                        <span className="text-xs font-semibold rounded-full bg-slate-100 text-slate-700 px-2 py-1">Demo</span>
+                      ) : listing.status === "approved" ? (
+                        <span className="text-xs font-semibold rounded-full bg-green-100 text-green-800 px-2 py-1">Miratuar</span>
+                      ) : listing.status === "rejected" ? (
+                        <span className="text-xs font-semibold rounded-full bg-red-100 text-red-800 px-2 py-1">Refuzuar</span>
+                      ) : (
+                        <span className="text-xs font-semibold rounded-full bg-amber-100 text-amber-800 px-2 py-1">Në pritje</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
+                        {!listing.is_demo && listing.status !== "approved" && (
+                          <Button variant="ghost" size="icon" title="Mirato" onClick={() => setStatus(listing.id, "approved")} className="h-8 w-8 text-green-700 hover:text-green-700">
+                            <Check className="h-4 w-4" />
+                          </Button>
+                        )}
+                        {!listing.is_demo && listing.status !== "rejected" && (
+                          <Button variant="ghost" size="icon" title="Refuzo" onClick={() => setStatus(listing.id, "rejected")} className="h-8 w-8 text-amber-700 hover:text-amber-700">
+                            <Ban className="h-4 w-4" />
+                          </Button>
+                        )}
                         <Button variant="ghost" size="icon" onClick={() => openEdit(listing)} className="h-8 w-8">
                           <Pencil className="h-4 w-4" />
                         </Button>

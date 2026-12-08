@@ -3,21 +3,17 @@ import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
-import { CheckCircle2, CreditCard, Loader2, ShieldAlert, XCircle } from "lucide-react";
+import { Banknote, CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { Header } from "@/components/Header";
 import { MobileNav } from "@/components/MobileNav";
 import { SEOHead } from "@/components/SEOHead";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { formatCardNumber, formatExpiry } from "@/lib/booking-utils";
 
 const CheckoutPage = () => {
   const { id } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
   const { user, loading: authLoading } = useAuth();
-  const [card, setCard] = useState("4242 4242 4242 4242");
-  const [expiry, setExpiry] = useState("12/30");
-  const [cvc, setCvc] = useState("123");
   const [paying, setPaying] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
 
@@ -35,26 +31,29 @@ const CheckoutPage = () => {
     },
   });
 
-  const handlePay = async (e: React.FormEvent) => {
+  const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!id) return;
     setPaying(true);
     setResult(null);
-    // CVC nuk dërgohet askund: është vetëm për ta bërë formularin të ngjashëm me një pagesë reale
-    const { data, error } = await supabase.rpc("simulate_payment", {
-      _booking_id: id,
-      _card_number: card,
-      _expiry: expiry,
-    });
+    const { error } = await supabase.rpc("confirm_pay_on_arrival", { _booking_id: id });
     setPaying(false);
     if (error) {
       setResult({ ok: false, message: error.message });
       return;
     }
-    const row = data?.[0];
-    setResult({ ok: row?.status === "succeeded", message: row?.message ?? "Pagesa nuk u krye." });
+    setResult({ ok: true, message: "Rezervimi u konfirmua. Pagesa bëhet në mbërritje." });
     queryClient.invalidateQueries({ queryKey: ["booking", id] });
     queryClient.invalidateQueries({ queryKey: ["my-bookings"] });
+    // Email konfirmimi (dështimi i tij nuk e prish rezervimin)
+    const { data: sess } = await supabase.auth.getSession();
+    if (sess.session?.access_token) {
+      fetch("/api/booking-email", {
+        method: "POST",
+        headers: { "content-type": "application/json", Authorization: `Bearer ${sess.session.access_token}` },
+        body: JSON.stringify({ booking_id: id }),
+      }).catch(() => undefined);
+    }
   };
 
   if (!authLoading && !user) {
@@ -69,7 +68,7 @@ const CheckoutPage = () => {
       <SEOHead title="Pagesa | KosovaBnB" description="Përfundoni rezervimin tuaj." canonical={`${SITE}/checkout`} noindex />
       <Header />
       <main className="max-w-4xl mx-auto px-6 pt-28 pb-28">
-        <h1 className="text-2xl md:text-3xl font-bold mb-6">{confirmed ? "Rezervimi u konfirmua" : "Konfirmo dhe paguaj"}</h1>
+        <h1 className="text-2xl md:text-3xl font-bold mb-6">{confirmed ? "Rezervimi u konfirmua" : "Konfirmo rezervimin"}</h1>
 
         {isLoading && <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />}
 
@@ -79,7 +78,7 @@ const CheckoutPage = () => {
               {confirmed ? (
                 <div className="border border-border rounded-2xl p-6 space-y-3">
                   <CheckCircle2 className="h-10 w-10 text-green-600" aria-hidden="true" />
-                  <p className="font-semibold">Pagesa (simulim) u krye me sukses.</p>
+                  <p className="font-semibold">Rezervimi u konfirmua. Pagesa bëhet në mbërritje.</p>
                   <p className="text-sm text-muted-foreground">
                     Rezervimi juaj te <strong>{listing?.title}</strong> është konfirmuar.
                   </p>
@@ -93,52 +92,13 @@ const CheckoutPage = () => {
                   <Link to="/bookings" className="underline text-sm">Rezervimet e mia</Link>
                 </div>
               ) : (
-                <form onSubmit={handlePay} className="border border-border rounded-2xl p-6 space-y-4">
-                  <div className="flex items-start gap-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 p-3 text-sm">
-                    <ShieldAlert className="h-4 w-4 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                <form onSubmit={handleConfirm} className="border border-border rounded-2xl p-6 space-y-4">
+                  <div className="flex items-start gap-3 rounded-xl bg-secondary p-4 text-sm">
+                    <Banknote className="h-5 w-5 mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <span>
-                      <strong>Mënyrë provë.</strong> Asnjë pagesë reale nuk kryhet. Mos shkruani të dhëna të kartës suaj.
-                      Kartë që kalon: 4242 4242 4242 4242 · e refuzuar: 4000 0000 0000 0002.
+                      <strong>Paguaj në mbërritje.</strong> Nuk paguani asgjë tani. Totali prej{" "}
+                      <strong>€{Number(booking.total_price).toFixed(2)}</strong> i paguhet pronarit kur mbërrini. Mund ta anuloni rezervimin te "Rezervimet e mia".
                     </span>
-                  </div>
-
-                  <label className="block text-sm font-medium">
-                    Numri i kartës
-                    <div className="relative mt-1">
-                      <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                      <input
-                        value={card}
-                        onChange={(e) => setCard(formatCardNumber(e.target.value))}
-                        inputMode="numeric"
-                        autoComplete="off"
-                        className="w-full pl-10 pr-3 py-3 border border-input rounded-xl bg-background text-sm outline-none focus:ring-2 focus:ring-primary/30"
-                        placeholder="0000 0000 0000 0000"
-                      />
-                    </div>
-                  </label>
-                  <div className="grid grid-cols-2 gap-4">
-                    <label className="block text-sm font-medium">
-                      Skadon (MM/VV)
-                      <input
-                        value={expiry}
-                        onChange={(e) => setExpiry(formatExpiry(e.target.value))}
-                        inputMode="numeric"
-                        autoComplete="off"
-                        className="mt-1 w-full px-3 py-3 border border-input rounded-xl bg-background text-sm outline-none focus:ring-2 focus:ring-primary/30"
-                        placeholder="MM/VV"
-                      />
-                    </label>
-                    <label className="block text-sm font-medium">
-                      CVC
-                      <input
-                        value={cvc}
-                        onChange={(e) => setCvc(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                        inputMode="numeric"
-                        autoComplete="off"
-                        className="mt-1 w-full px-3 py-3 border border-input rounded-xl bg-background text-sm outline-none focus:ring-2 focus:ring-primary/30"
-                        placeholder="123"
-                      />
-                    </label>
                   </div>
 
                   {result && !result.ok && (
@@ -153,7 +113,7 @@ const CheckoutPage = () => {
                     className="w-full py-4 rounded-xl gradient-brand text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {paying && <Loader2 className="h-4 w-4 animate-spin" />}
-                    Paguaj €{Number(booking.total_price).toFixed(2)} (provë)
+                    Konfirmo rezervimin
                   </button>
                   <p className="text-xs text-muted-foreground text-center">
                     Rezervimi mbahet 30 minuta. Pas kësaj dhoma lirohet automatikisht.

@@ -22,7 +22,7 @@ const Index = () => {
   const { data: listings, isLoading } = useQuery({
     queryKey: ["listings", activeCategory, searchQuery],
     queryFn: async () => {
-      let query = supabase.from("listings").select("id,title,type,location,distance,dates,price,rating,images_url").order("created_at", { ascending: false }).limit(300);
+      let query = supabase.from("listings").select("id,title,type,location,distance,dates,price,rating,images_url,is_demo").order("created_at", { ascending: false }).limit(300);
 
       if (activeCategory !== "Të gjitha") {
         query = query.eq("type", activeCategory);

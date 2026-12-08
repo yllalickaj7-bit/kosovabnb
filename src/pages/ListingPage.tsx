@@ -250,13 +250,27 @@ const ListingPage = () => {
 
           {/* Right: Booking Widget */}
           <aside className="hidden lg:block">
-            <BookingWidget
-              listingId={listing.id}
-              price={listing.price}
-              rating={Number(listing.rating)}
-              listingTitle={listing.title}
-              location={listing.location}
-            />
+            {(listing as { is_demo?: boolean }).is_demo ? (
+              <div className="border border-border rounded-2xl p-6 space-y-2">
+                <p className="font-semibold">Listim demonstrues</p>
+                <p className="text-sm text-muted-foreground">
+                  Ky është shembull që tregon si duket një listim në KosovaBnB. Nuk pranon rezervime. Shikoni listimet e biznesve të verifikuara për të rezervuar.
+                </p>
+              </div>
+            ) : (listing as { status?: string }).status !== "approved" ? (
+              <div className="border border-border rounded-2xl p-6 space-y-2">
+                <p className="font-semibold">Në pritje të miratimit</p>
+                <p className="text-sm text-muted-foreground">Ky listim shihet vetëm nga ju dhe administratori derisa të miratohet.</p>
+              </div>
+            ) : (
+              <BookingWidget
+                listingId={listing.id}
+                price={listing.price}
+                rating={Number(listing.rating)}
+                listingTitle={listing.title}
+                location={listing.location}
+              />
+            )}
           </aside>
         </div>
 

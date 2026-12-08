@@ -12,6 +12,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import ListingPage from "./pages/ListingPage";
 const AdminPage = lazy(() => import("./pages/AdminPage"));
+const CityPage = lazy(() => import("./pages/CityPage"));
 import AuthPage from "./pages/AuthPage";
 import ExperiencesPage from "./pages/ExperiencesPage";
 import ServicesPage from "./pages/ServicesPage";
@@ -44,6 +45,7 @@ const App = () => (
               <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-muted-foreground">Duke ngarkuar…</div>}>
               <Routes>
                 <Route path="/" element={<Index />} />
+                <Route path="/qyteti/:slug" element={<CityPage />} />
                 <Route path="/listing/:id" element={<ListingPage />} />
                 <Route path="/admin" element={<RequireRole role="admin"><AdminPage /></RequireRole>} />
                 <Route path="/auth" element={<AuthPage />} />

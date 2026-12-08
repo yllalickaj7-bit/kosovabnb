@@ -12,7 +12,7 @@ DECLARE
 BEGIN
   INSERT INTO auth.users (id, raw_user_meta_data) VALUES (_a, '{}'), (_b, '{}'), (_host, '{}');
   SELECT id INTO _l FROM public.listings LIMIT 1;
-  UPDATE public.listings SET owner_id = _host WHERE id = _l;
+  UPDATE public.listings SET owner_id = _host, is_demo = false, status = 'approved' WHERE id = _l;
   INSERT INTO public.rooms (listing_id, name, room_type, capacity, base_price, min_price, max_price)
     VALUES (_l, 'T1', 'standard', 4, 100, 70, 180) RETURNING id INTO _room;
   INSERT INTO public.rooms (listing_id, name, room_type, capacity, base_price)
@@ -180,4 +180,54 @@ BEGIN
   EXCEPTION WHEN raise_exception THEN NULL; END;
 END $$;
 
-\echo 'TESTET SQL: 16 grupe kontrollesh, të gjitha kaluan'
+-- Grupi 17: gatishmëria për lansim (demo, miratim, pagesë në mbërritje, njoftim)
+DO $$
+DECLARE
+  _g uuid := gen_random_uuid(); _h uuid := gen_random_uuid(); _adm uuid := gen_random_uuid();
+  _demo uuid; _real uuid; _room_d uuid; _room_r uuid; _bk uuid; _j json; _st text; _in date := CURRENT_DATE + 100;
+BEGIN
+  INSERT INTO auth.users (id, raw_user_meta_data) VALUES (_g, '{}'), (_h, '{}'), (_adm, '{}');
+  INSERT INTO public.user_roles (user_id, role) VALUES (_h, 'host'), (_adm, 'admin');
+  SELECT l.id INTO _demo FROM public.listings l WHERE l.is_demo LIMIT 1;
+  ASSERT _demo IS NOT NULL, 'T17a: nuk ka listime demo';
+  SELECT id INTO _room_d FROM public.rooms WHERE listing_id = _demo LIMIT 1;
+  -- T17b: demo nuk rezervohet
+  PERFORM set_config('app.uid', _g::text, false);
+  BEGIN PERFORM public.create_booking(_room_d, _in, _in + 2, 1, 'G', 'g@x.com'); ASSERT false, 'T17b: listimi demo u rezervua';
+  EXCEPTION WHEN raise_exception THEN NULL; END;
+  -- T17c: pronari krijon listim: gjithmonë pending, jo demo, edhe nëse përpiqet ta miratojë vetë
+  PERFORM set_config('app.uid', _h::text, false);
+  INSERT INTO public.listings (title, type, price, location, owner_id, status, is_demo)
+    VALUES ('Prona ime', 'Apartamente', 50, 'Prizren, Kosovë', _h, 'approved', true) RETURNING id INTO _real;
+  SELECT status INTO _st FROM public.listings WHERE id = _real;
+  ASSERT _st = 'pending' AND NOT (SELECT is_demo FROM public.listings WHERE id = _real), 'T17c: pronari e miratoi vetë listimin';
+  UPDATE public.listings SET status = 'approved' WHERE id = _real;
+  ASSERT (SELECT status FROM public.listings WHERE id = _real) = 'pending', 'T17c2: update i statusit nga pronari kaloi';
+  INSERT INTO public.rooms (listing_id, name, room_type, capacity, base_price) VALUES (_real, 'D1', 'standard', 2, 50) RETURNING id INTO _room_r;
+  -- T17d: listimi në pritje nuk rezervohet dhe nuk është publik
+  PERFORM set_config('app.uid', _g::text, false);
+  BEGIN PERFORM public.create_booking(_room_r, _in, _in + 2, 1, 'G', 'g@x.com'); ASSERT false, 'T17d: listimi në pritje u rezervua';
+  EXCEPTION WHEN raise_exception THEN NULL; END;
+  -- T17e: admini e miraton; tani rezervohet
+  PERFORM set_config('app.uid', _adm::text, false);
+  UPDATE public.listings SET status = 'approved' WHERE id = _real;
+  PERFORM set_config('app.uid', _g::text, false);
+  _bk := public.create_booking(_room_r, _in, _in + 2, 1, 'Gent', 'g@x.com');
+  -- T17f: pagesa në mbërritje konfirmon dhe krijon pagesë të pambledhur
+  PERFORM public.confirm_pay_on_arrival(_bk);
+  ASSERT (SELECT status FROM public.bookings WHERE id = _bk) = 'confirmed', 'T17f: nuk u konfirmua';
+  ASSERT (SELECT method || status::text FROM public.payments WHERE booking_id = _bk) = 'cash_on_arrivalpending', 'T17f: pagesa e gabuar';
+  BEGIN PERFORM public.confirm_pay_on_arrival(_bk); ASSERT false, 'T17f2: konfirmim i dyfishtë';
+  EXCEPTION WHEN raise_exception THEN NULL; END;
+  -- T17g: njoftimi merret vetëm një herë dhe vetëm nga mysafiri
+  PERFORM set_config('app.uid', _h::text, false);
+  ASSERT public.claim_booking_notice(_bk) IS NULL, 'T17g: pronari mori njoftimin e mysafirit';
+  PERFORM set_config('app.uid', _g::text, false);
+  _j := public.claim_booking_notice(_bk);
+  ASSERT _j IS NOT NULL AND _j->>'listing_title' = 'Prona ime', 'T17g: njoftimi mungon';
+  ASSERT public.claim_booking_notice(_bk) IS NULL, 'T17g2: njoftimi u dha dy herë';
+  PERFORM public.release_booking_notice(_bk);
+  ASSERT public.claim_booking_notice(_bk) IS NOT NULL, 'T17h: release nuk e ktheu njoftimin';
+END $$;
+
+\echo 'TESTET SQL: 17 grupe kontrollesh, të gjitha kaluan'

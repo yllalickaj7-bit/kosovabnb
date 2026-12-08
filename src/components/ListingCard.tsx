@@ -12,9 +12,10 @@ interface ListingCardProps {
   price: number;
   rating: number;
   images: string[];
+  isDemo?: boolean;
 }
 
-export const ListingCard = ({ id, title, location, distance, dates, price, rating, images }: ListingCardProps) => {
+export const ListingCard = ({ id, title, location, distance, dates, price, rating, images, isDemo }: ListingCardProps) => {
   const [liked, setLiked] = useState(false);
   const [currentImage, setCurrentImage] = useState(0);
   const [isHovering, setIsHovering] = useState(false);
@@ -100,6 +101,9 @@ export const ListingCard = ({ id, title, location, distance, dates, price, ratin
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
+        {isDemo && (
+          <span className="absolute top-3 left-3 z-10 rounded-full bg-black/70 text-white text-[11px] font-semibold px-2.5 py-1">Demo</span>
+        )}
         {/* Images */}
         <AnimatePresence mode="wait" initial={false}>
           <motion.img

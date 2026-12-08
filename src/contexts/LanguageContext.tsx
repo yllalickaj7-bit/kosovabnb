@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { Language, translations, TranslationKey } from "@/translations";
 
 interface LanguageContextType {
@@ -13,6 +13,8 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [lang, setLang] = useState<Language>(() => {
     return (localStorage.getItem("lang") as Language) || "sq";
   });
+
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
 
   const changeLang = (newLang: Language) => {
     setLang(newLang);
